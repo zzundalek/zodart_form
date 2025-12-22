@@ -1,0 +1,29 @@
+name: zodart_form
+description: "Declarative form validation using ZodArt"
+version: 0.1.0
+homepage: https://github.com/zzundalek/zodart_form
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  zodart: ^1.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  very_good_analysis: ^9.0.0
+  build_runner: ^2.10.4
+
+topics:
+  - form
+  - validation
+  - form-validation
+  - schema
+  - type-safe
+
+flutter: {}
