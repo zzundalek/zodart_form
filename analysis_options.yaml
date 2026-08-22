@@ -6,9 +6,19 @@ linter:
     always_use_package_imports: false
     prefer_relative_imports: true
     lines_longer_than_80_chars: false
+    # TODO(zzu): FIX THIS BEFORE PUBLISHING
+    public_member_api_docs: false
 formatter:
   page_width: 120
   trailing_commas: preserve # Make pana respect settings form very_good_analysis https://github.com/dart-lang/pana/issues/1459
 analyzer:
   errors:
     specify_nonobvious_property_types: false
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**

@@ -13,17 +13,12 @@ part of 'main.dart';
 /// Inferred Dart type returned from the schema defined in [UserSchema].
 ///
 /// This corresponds to the structure described by [UserSchema.schema].
-typedef _UserSchemaDef = ({
-  ZDateTime birthDate,
-  ZString email,
-  ZString firstName,
-  ZString lastName,
-});
+typedef _UserSchemaDef = ({ZString id, ZString name});
 
 /// Enum for fields declared in [UserSchema].
 ///
 /// Values mirror the keys of [UserSchema.schema].
-enum UserSchemaProps { birthDate, email, firstName, lastName }
+enum UserSchemaProps { id, name }
 
 /// Helper class for [UserSchema].
 ///
@@ -31,44 +26,32 @@ enum UserSchemaProps { birthDate, email, firstName, lastName }
 final class _UserSchemaPropsWrapper {
   const _UserSchemaPropsWrapper();
 
-  UserSchemaProps get birthDate => UserSchemaProps.birthDate;
+  UserSchemaProps get id => UserSchemaProps.id;
 
-  UserSchemaProps get email => UserSchemaProps.email;
-
-  UserSchemaProps get firstName => UserSchemaProps.firstName;
-
-  UserSchemaProps get lastName => UserSchemaProps.lastName;
+  UserSchemaProps get name => UserSchemaProps.name;
 }
 
 /// Mixin used as interface for [User].
 ///
 /// Providing getters and overriding methods.
 mixin _UserSchema {
-  DateTime get birthDate;
-  String get email;
-  String get firstName;
-  String get lastName;
+  String get id;
+  String get name;
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, birthDate, email, firstName, lastName);
+  int get hashCode => Object.hash(runtimeType, id, name);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (runtimeType == other.runtimeType &&
             other is User &&
-            (identical(birthDate, other.birthDate) ||
-                birthDate == other.birthDate) &&
-            (identical(email, other.email) || email == other.email) &&
-            (identical(firstName, other.firstName) ||
-                firstName == other.firstName) &&
-            (identical(lastName, other.lastName) ||
-                lastName == other.lastName));
+            (identical(id, other.id) || id == other.id) &&
+            (identical(name, other.name) || name == other.name));
   }
 
   @override
   String toString() {
-    return 'User(birthDate: $birthDate, email: $email, firstName: $firstName, lastName: $lastName)';
+    return 'User(id: $id, name: $name)';
   }
 }
 
@@ -76,38 +59,18 @@ mixin _UserSchema {
 ///
 /// Providing fields and a default constructor.
 final class _UserSchemaImpl with _UserSchema implements User {
-  const _UserSchemaImpl({
-    required this.birthDate,
-    required this.email,
-    required this.firstName,
-    required this.lastName,
-  });
+  const _UserSchemaImpl({required this.id, required this.name});
 
   @override
-  final DateTime birthDate;
+  final String id;
 
   @override
-  final String email;
-
-  @override
-  final String firstName;
-
-  @override
-  final String lastName;
+  final String name;
 }
 
 /// Instantiates the output class [User] using [_UserSchemaImpl].
-User _instantiateUserSchema({
-  required DateTime birthDate,
-  required String email,
-  required String firstName,
-  required String lastName,
-}) => _UserSchemaImpl(
-  birthDate: birthDate,
-  email: email,
-  firstName: firstName,
-  lastName: lastName,
-);
+User _instantiateUserSchema({required String id, required String name}) =>
+    _UserSchemaImpl(id: id, name: name);
 
 /// Generated utility class for working with the schema defined in [UserSchema].
 ///
@@ -122,13 +85,11 @@ final class _UserSchemaUtils
 
   static const _props = _UserSchemaPropsWrapper();
 
-  static const _keys = ['birthDate', 'email', 'firstName', 'lastName'];
+  static const _keys = ['id', 'name'];
 
   static final Map<String, ZBase<dynamic>> _schemaMap = {
-    'birthDate': UserSchema.schema.birthDate,
-    'email': UserSchema.schema.email,
-    'firstName': UserSchema.schema.firstName,
-    'lastName': UserSchema.schema.lastName,
+    'id': UserSchema.schema.id,
+    'name': UserSchema.schema.name,
   };
 
   @override
@@ -151,10 +112,8 @@ final class _UserSchemaUtils
   Type get schema => _UserSchemaDef;
 
   User _toResult(Map<String, dynamic> val) => _instantiateUserSchema(
-    birthDate: val['birthDate'] as DateTime,
-    email: val['email'] as String,
-    firstName: val['firstName'] as String,
-    lastName: val['lastName'] as String,
+    id: val['id'] as String,
+    name: val['name'] as String,
   );
 }
 
@@ -162,11 +121,7 @@ final class _UserSchemaUtils
 class UserSchemaFieldAccessor extends ParsedFieldAccessor {
   UserSchemaFieldAccessor(super.schema, super.parsedValues);
 
-  DateTime get birthDate => (this['birthDate'] as DateTime);
+  String get id => (this['id'] as String);
 
-  String get email => (this['email'] as String);
-
-  String get firstName => (this['firstName'] as String);
-
-  String get lastName => (this['lastName'] as String);
+  String get name => (this['name'] as String);
 }

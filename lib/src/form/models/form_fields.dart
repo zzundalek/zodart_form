@@ -1,3 +1,5 @@
+import 'form_field_metadata.dart';
+
 extension _FieldMapExt<K, V> on Map<K, V> {
   V getOrThrow(K key) {
     if (!containsKey(key)) {
@@ -10,79 +12,44 @@ extension _FieldMapExt<K, V> on Map<K, V> {
   }
 }
 
-class _ZFormFieldMetadata<T> {
-  const _ZFormFieldMetadata._({
-    required this.initialValue,
-    required this.dirty,
-    required this.touched,
-  });
-
-  const _ZFormFieldMetadata.init({
-    required this.initialValue,
-  }) : dirty = false,
-       touched = false;
-
-  final T initialValue;
-
-  final bool dirty;
-
-  final bool touched;
-
-  _ZFormFieldMetadata<T> updateValue({
-    required T val,
-  }) {
-    return _ZFormFieldMetadata._(
-      initialValue: initialValue,
-      dirty: val != initialValue,
-      touched: touched,
-    );
-  }
-
-  _ZFormFieldMetadata<T> setTouched() {
-    return _ZFormFieldMetadata._(
-      initialValue: initialValue,
-      dirty: dirty,
-      touched: true,
-    );
-  }
-}
-
-class ZFormFields {
-  factory ZFormFields.init({
-    Map<Enum, dynamic> defaultValues = const {},
+class FormFields {
+  factory FormFields.init({
+    Map<String, dynamic> defaultValues = const {},
   }) {
     final rawValues = <String, dynamic>{};
-    final formFieldsMetadata = <String, _ZFormFieldMetadata<dynamic>>{};
+    final formFieldsMetadata = <String, FormFieldMetadata<dynamic>>{};
 
     for (final MapEntry(key: field, :value) in defaultValues.entries) {
-      rawValues[field.name] = value;
-      formFieldsMetadata[field.name] = _ZFormFieldMetadata.init(
+      rawValues[field] = value;
+      formFieldsMetadata[field] = FormFieldMetadata.init(
         initialValue: value,
       );
     }
 
-    return ZFormFields._(
+    return FormFields._(
       formFieldsMetadata: formFieldsMetadata,
       rawValues: rawValues,
     );
   }
 
-  const ZFormFields._({
+  const FormFields._({
     required Map<String, dynamic> rawValues,
-    required Map<String, _ZFormFieldMetadata<dynamic>> formFieldsMetadata,
+    required Map<String, FormFieldMetadata<dynamic>> formFieldsMetadata,
   }) : _rawValues = rawValues,
        _formFieldsMetadata = formFieldsMetadata;
 
   final Map<String, dynamic> _rawValues;
 
-  final Map<String, _ZFormFieldMetadata<dynamic>> _formFieldsMetadata;
+  final Map<String, FormFieldMetadata<dynamic>> _formFieldsMetadata;
 
   Map<String, dynamic> get rawValues => Map.unmodifiable(_rawValues);
 
-  ZFormFields setRawValue(String fieldPath, dynamic val) {
+  Map<String, FormFieldMetadata<dynamic>> get metadata => Map.unmodifiable(_formFieldsMetadata);
+
+  FormFields setRawValue(String fieldPath, dynamic val) {
     final currentFieldMetadata = _getFieldMetadata(fieldPath);
 
-    return ZFormFields._(
+    return FormFields._(
       rawValues: {
         ..._rawValues,
         fieldPath: val,
@@ -94,10 +61,10 @@ class ZFormFields {
     );
   }
 
-  ZFormFields setTouched(String fieldPath) {
+  FormFields setTouched(String fieldPath) {
     final currentFieldMetadata = _getFieldMetadata(fieldPath);
 
-    return ZFormFields._(
+    return FormFields._(
       rawValues: _rawValues,
       formFieldsMetadata: {
         ..._formFieldsMetadata,
@@ -108,7 +75,7 @@ class ZFormFields {
 
   dynamic getRawValue(String fieldPath) => _rawValues.getOrThrow(fieldPath);
 
-  _ZFormFieldMetadata<dynamic> _getFieldMetadata(String fieldPath) => _formFieldsMetadata.getOrThrow(fieldPath);
+  FormFieldMetadata<dynamic> _getFieldMetadata(String fieldPath) => _formFieldsMetadata.getOrThrow(fieldPath);
 
   bool isTouched(String fieldPath) => _getFieldMetadata(fieldPath).touched;
 
