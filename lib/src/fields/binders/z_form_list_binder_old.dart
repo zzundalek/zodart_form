@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 import 'z_form_base_binder.dart';
 
-abstract class ZFormListBinder<T, S> extends ZFormBaseBinder<List<T>> {
-  const ZFormListBinder(
+abstract class ZFormListBinderOld<T, S> extends ZFormBaseBinder<List<T>> {
+  const ZFormListBinderOld(
     super.fieldKey, {
-    required this.getId,
     required this.values,
+    required this.getId,
     super.key,
   }) : super(propagateErrorOnDirty: true);
 
@@ -15,10 +15,11 @@ abstract class ZFormListBinder<T, S> extends ZFormBaseBinder<List<T>> {
   final T Function(S value) getId;
 
   @override
-  State<ZFormListBinder<T, S>> createState();
+  State<ZFormListBinderOld<T, S>> createState();
 }
 
-abstract class ZFormListBinderState<T, S, W extends ZFormListBinder<T, S>> extends ZFormBasedBinderState<List<T>, W> {
+abstract class ZFormListBinderState<T, S, W extends ZFormListBinderOld<T, S>>
+    extends ZFormBasedBinderState<List<T>, W> {
   @override
   void didUpdateWidget(covariant W oldWidget) {
     super.didUpdateWidget(oldWidget);

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../form/controllers/form_controller.dart';
 import '../../../form/controllers/root_form_controller.dart';
-import '../../binders/z_form_list_binder.dart';
+import '../../binders/z_form_list_binder_old.dart';
 
-class ZTags<T extends Enum, S, V> extends ZFormListBinder<S, V> {
+class ZTags<T extends Enum, S, V> extends ZFormListBinderOld<S, V> {
   const ZTags(
     super.fieldKey, {
     required super.getId,

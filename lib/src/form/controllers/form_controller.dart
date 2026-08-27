@@ -1,6 +1,5 @@
 import 'package:zodart/zodart.dart';
 
-import '../../z_path/z_path.dart';
 import '../models/form_field_metadata.dart';
 import '../models/form_fields.dart';
 
@@ -50,7 +49,13 @@ class FormController {
       final child = childController.materialize();
 
       metadata.addAll(child.metadata);
-      rawValues[key.pathStr] = child.rawValue; // TODO(zzu): fix?! and stop using the ZPath...
+
+      switch (key) {
+        case ZIndex():
+          throw StateError('Array forms are currently not supported!');
+        case ZProperty(:final property):
+          rawValues[property] = child.rawValue;
+      }
     }
 
     return (

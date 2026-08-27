@@ -52,8 +52,8 @@ class UserForm extends StatelessWidget {
         return Column(
           spacing: 10,
           children: [
-            ZTextField.typed(UserSchemaProps.id),
-            ZTextField.typed(UserSchemaProps.name),
+            ZTextField.simpleTyped(UserSchemaProps.id),
+            ZTextField.simpleTyped(UserSchemaProps.name),
             ElevatedButton(
               onPressed: () {
                 controller.submitForm();

@@ -8,7 +8,7 @@ extension _FieldMapExt<K, V> on Map<K, V> {
       );
     }
 
-    return this[key]!;
+    return this[key] as V;
   }
 }
 

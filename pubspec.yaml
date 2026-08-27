@@ -9,11 +9,10 @@ environment:
 
 dependencies:
   collection: ^1.19.1
-  fast_immutable_collections: ^11.2.0
   flutter:
     sdk: flutter
-  json_patch: ^3.0.0
-  zodart: ^1.7.0
+  zodart:
+    path: ../zodart
 
 dev_dependencies:
   flutter_test:

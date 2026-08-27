@@ -53,7 +53,7 @@ abstract class ZFormBasedBinderState<T, W extends ZFormBaseBinder<T>> extends St
       return;
     }
 
-    final newText = parseRes.getSummaryFor(path.pathStr ?? '');
+    final newText = parseRes.getSummaryForRawPath(path);
 
     if (errorMessage != newText) {
       setState(() {
@@ -67,13 +67,11 @@ abstract class ZFormBasedBinderState<T, W extends ZFormBaseBinder<T>> extends St
     super.didChangeDependencies();
 
     final rootInheritedWidget = context.dependOnInheritedWidgetOfExactType<RootFormControllerInherited>();
-    // TODO(zzu): Fix the error
     if (rootInheritedWidget == null) {
       throw StateError('Root form has not been found! Make sure that the field is a descendant of a root form.');
     }
 
     final parentInheritedWidget = context.dependOnInheritedWidgetOfExactType<FormControllerInherited>();
-    // TODO(zzu): Fix the error
     if (parentInheritedWidget == null) {
       throw StateError('Parent form has not been found! Make sure that the field has a parent form.');
     }

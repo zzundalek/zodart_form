@@ -52,13 +52,11 @@ class _ZNestedFormState extends State<ZNestedForm> {
     super.didChangeDependencies();
 
     final rootInheritedWidget = context.dependOnInheritedWidgetOfExactType<RootFormControllerInherited>();
-    // TODO(zzu): Fix the error
     if (rootInheritedWidget == null) {
       throw StateError('Root form has not been found! Make sure that the form is a descendant of a root form.');
     }
 
     final parentInheritedWidget = context.dependOnInheritedWidgetOfExactType<FormControllerInherited>();
-    // TODO(zzu): Fix the error
     if (parentInheritedWidget == null) {
       throw StateError('Parent form has not been found! Make sure that the form has a parent form.');
     }
