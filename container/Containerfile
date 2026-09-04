@@ -1,0 +1,37 @@
+ARG UBUNTU_VERSION=26.04
+ARG FLUTTER_VERSION=3.47.1
+
+FROM ubuntu:${UBUNTU_VERSION}
+ARG FLUTTER_VERSION
+
+RUN apt-get update -y \
+    && apt-get upgrade -y \
+    && apt-get install -y curl git unzip xz-utils zip libglu1-mesa \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN useradd -m -s /bin/bash flutter
+
+# Everything below runs as the flutter user
+USER flutter
+WORKDIR /home/flutter
+
+# Install Flutter
+RUN git clone -b ${FLUTTER_VERSION} --depth 1 \
+    https://github.com/flutter/flutter.git \
+    /home/flutter/flutter
+ENV PATH="/home/flutter/flutter/bin:${PATH}"
+RUN git config --global --add safe.directory /home/flutter/flutter
+RUN flutter doctor
+
+# Get dependencies
+WORKDIR /app
+COPY --chown=flutter:flutter pubspec.yaml pubspec.lock /app/
+RUN flutter pub get
+
+# Copy the Flutter app
+COPY --chown=flutter:flutter assets /app/assets
+COPY --chown=flutter:flutter flutter_test_config.dart /app/flutter_test_config.dart
+COPY --chown=flutter:flutter lib /app/lib
+
+ENTRYPOINT ["sh"]

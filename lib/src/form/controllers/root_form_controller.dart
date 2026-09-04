@@ -1,10 +1,18 @@
 import 'package:zodart/zodart.dart';
 
+import '../debouncer.dart';
+import '../form.dart';
 import '../stream/state_stream.dart';
-import 'debouncer.dart';
-import 'form_controller.dart';
 
-class RootFormController<T extends Object> {
+/// Controls form state, validation, and submission for a root form.
+class RootFormController<T extends Object> implements ZFormController<T> {
+  /// Creates a root form controller.
+  ///
+  /// [zObject] is used to validate and parse the form values.
+  ///
+  /// [fetchFormValues] retrieves the current raw values and metadata from the form.
+  ///
+  /// [debouncer] is used to optionally delay form validation.
   RootFormController({
     required ZObject<T> zObject,
     required FormValues Function() fetchFormValues,
@@ -21,12 +29,15 @@ class RootFormController<T extends Object> {
 
   late FormValues _cachedFormValues = _fetchFormValues();
 
-  late final parsedResStream = StateStream<ZRes<T>>(initVal: _zObject.parse(_cachedFormValues));
+  /// Stream providing the latest parsed result
+  late final parsedResStream = StateStream<ZRes<T>>(initialValue: _zObject.parse(_cachedFormValues));
 
   int _submitCount = 0;
 
+  @override
   int get submitCount => _submitCount;
 
+  @override
   void validateForm({int? debounceInMs}) {
     if (debounceInMs != null) {
       _debouncer.set(validateForm, debounceDelay: Duration(milliseconds: debounceInMs));
@@ -37,14 +48,19 @@ class RootFormController<T extends Object> {
     parsedResStream.add(_zObject.parse(_cachedFormValues.rawValue));
   }
 
+  @override
   ZRes<T> get value => parsedResStream.latestValue;
 
-  void submitForm() {
+  @override
+  ZRes<T> submitForm() {
     _submitCount++;
     validateForm();
+    return value;
   }
 
+  /// Safely disposes the instance
   void dispose() {
     parsedResStream.close();
+    _debouncer.dispose();
   }
 }

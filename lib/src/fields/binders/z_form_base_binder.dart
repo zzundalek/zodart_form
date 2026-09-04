@@ -8,56 +8,106 @@ import '../../form/controller_providers/root_form_controller_inherited.dart';
 import '../../form/controllers/form_controller.dart';
 import '../../form/controllers/root_form_controller.dart';
 
+/// Base class for form item binders.
+///
+/// A binder connects a form item identified by [fieldKey] with its
+/// corresponding form controller state and handles propagation of validation
+/// errors to the item widget.
 abstract class ZFormBaseBinder<T> extends StatefulWidget {
-  const ZFormBaseBinder(this.fieldKey, {required this.propagateErrorOnDirty, super.key});
+  /// Creates a form item binder for [fieldKey].
+  const ZFormBaseBinder(this.fieldKey, {required this.propagateErrorForUntouched, super.key});
 
+  /// Field key
   final String fieldKey;
-  final bool propagateErrorOnDirty;
 
-  @override
-  State<ZFormBaseBinder<T>> createState();
+  /// Allows propagating errors for untouched items
+  final bool propagateErrorForUntouched;
 }
 
+/// Base state class for [ZFormBaseBinder].
 abstract class ZFormBasedBinderState<T, W extends ZFormBaseBinder<T>> extends State<W> {
+  /// Builds the widget representing the form item.
+  ///
+  /// The [context] is the item's build context, [rootController] provides
+  /// access to the root form state, [formController] provides access to the
+  /// item's form state, and [errorMessage] contains the current validation
+  /// error message, if any.
   Widget builder(
     BuildContext context,
     RootFormController rootController,
     FormController formController,
     String? errorMessage,
   );
+
+  /// Root form controller
   late RootFormController rootController;
-  late FormController controller;
+
+  /// Form controller
+  late FormController _controller;
+
+  /// The whole path to the item
   late ZPath path;
+
+  /// Form validation result subscription
   StreamSubscription<ZRes<dynamic>>? _parseResSubscription;
 
+  /// Error message for this item
   String? errorMessage;
 
+  /// Sets a new value for this item
   void setRawValue(T val) {
-    controller.setRawValue(widget.fieldKey, val);
+    _controller.setRawValue(widget.fieldKey, val);
   }
 
+  /// Sets a new initial value for this item
+  void initValue(T? val) {
+    _controller.initValue(widget.fieldKey, val);
+  }
+
+  /// Sets touched for this item
   void setTouched() {
-    controller.setTouched(widget.fieldKey);
+    _controller.setTouched(widget.fieldKey);
   }
 
-  T getRawValue() {
-    return controller.getRawValue(widget.fieldKey) as T;
+  /// Removes this field from controller
+  void removeField() {
+    _controller.removeField(widget.fieldKey);
   }
 
+  /// Returns a raw value for this item
+  ///
+  /// Throws if the value is of an unexpected type
+  T? getRawValue() {
+    final rawValue = _controller.getRawValue(widget.fieldKey);
+    return switch (rawValue) {
+      final T val => val,
+      null => null,
+      _ => throw StateError('Invalid data type! Expected $T or Null, but got ${rawValue.runtimeType}.'),
+    };
+  }
+
+  /// Updates the displayed validation error based on the latest parse result.
+  ///
+  /// An error is only shown when the field should expose validation feedback:
+  /// after the form has been submitted, after the field has been touched, or
+  /// when error propagation for untouched but dirty fields is enabled.
+  ///
+  /// Does nothing when the field should remain silent or when the error message
+  /// has not changed.
   void _updateIssueText(ZRes<dynamic> parseRes) {
-    final metadata = controller.getMetadata(widget.fieldKey);
+    final metadata = _controller.getMetadata(widget.fieldKey);
     final shouldPropageteIssueMessage =
-        rootController.submitCount > 0 || metadata.touched || widget.propagateErrorOnDirty && metadata.dirty;
+        rootController.submitCount > 0 || metadata.touched || widget.propagateErrorForUntouched && metadata.dirty;
 
     if (!shouldPropageteIssueMessage) {
       return;
     }
 
-    final newText = parseRes.getSummaryForRawPath(path);
+    final newErrorMessage = parseRes.getSummaryForRawPath(path);
 
-    if (errorMessage != newText) {
+    if (errorMessage != newErrorMessage) {
       setState(() {
-        errorMessage = newText;
+        errorMessage = newErrorMessage;
       });
     }
   }
@@ -66,19 +116,10 @@ abstract class ZFormBasedBinderState<T, W extends ZFormBaseBinder<T>> extends St
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final rootInheritedWidget = context.dependOnInheritedWidgetOfExactType<RootFormControllerInherited>();
-    if (rootInheritedWidget == null) {
-      throw StateError('Root form has not been found! Make sure that the field is a descendant of a root form.');
-    }
+    rootController = RootFormControllerInherited.of(context);
+    _controller = FormControllerInherited.of(context);
 
-    final parentInheritedWidget = context.dependOnInheritedWidgetOfExactType<FormControllerInherited>();
-    if (parentInheritedWidget == null) {
-      throw StateError('Parent form has not been found! Make sure that the field has a parent form.');
-    }
-
-    rootController = rootInheritedWidget.rootController;
-    controller = parentInheritedWidget.controller;
-    path = controller.path.appendPathItem(ZPathItem.property(widget.fieldKey));
+    path = _controller.path.appendPathItem(ZPathItem.property(widget.fieldKey));
     unawaited(_parseResSubscription?.cancel());
     _parseResSubscription = rootController.parsedResStream.listen(_updateIssueText);
   }
@@ -90,5 +131,5 @@ abstract class ZFormBasedBinderState<T, W extends ZFormBaseBinder<T>> extends St
   }
 
   @override
-  Widget build(BuildContext context) => builder(context, rootController, controller, errorMessage);
+  Widget build(BuildContext context) => builder(context, rootController, _controller, errorMessage);
 }

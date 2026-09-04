@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zodart/zodart.dart';
+import 'package:zodart_form/src/form/controller_providers/form_controller_inherited.dart';
+import 'package:zodart_form/src/form/controllers/form_controller.dart';
+
+const _updateWidgetButtonKey = Key('update-widget-tree-button');
+
+const _inheritedChildKey = Key('form-content');
+
+/// Helper widget which rebuilds the Inherited widget on clicking the button
+class _Updater extends StatefulWidget {
+  const _Updater({required this.child, required this.formController});
+
+  final Widget child;
+
+  final FormController formController;
+
+  @override
+  State<_Updater> createState() => _UpdaterState();
+}
+
+class _UpdaterState extends State<_Updater> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text('count: $count'),
+        ElevatedButton(
+          key: _updateWidgetButtonKey,
+          onPressed: () {
+            setState(() {
+              count++;
+            });
+          },
+          child: FormControllerInherited(
+            controller: widget.formController,
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+void main() {
+  late FormController formController;
+
+  setUp(() {
+    formController = FormController(path: ZPath.empty());
+  });
+
+  testWidgets('Controller is provided by the inherited widget', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FormControllerInherited(
+            controller: formController,
+            child: const Placeholder(key: _inheritedChildKey),
+          ),
+        ),
+      ),
+    );
+
+    expect(FormControllerInherited.of(tester.element(find.byKey(_inheritedChildKey))), formController);
+  });
+
+  testWidgets('Controller is persisted between rebuilds', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: _Updater(
+            formController: formController,
+            child: const Placeholder(key: _inheritedChildKey),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(_updateWidgetButtonKey));
+
+    await tester.pump();
+
+    expect(FormControllerInherited.of(tester.element(find.byKey(_inheritedChildKey))), formController);
+  });
+
+  testWidgets('Of method throws if the widget is not an ancestor of the caller', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Placeholder(key: _inheritedChildKey),
+        ),
+      ),
+    );
+
+    expect(
+      () => FormControllerInherited.of(tester.element(find.byKey(_inheritedChildKey))),
+      throwsA(isA<StateError>()),
+    );
+  });
+}

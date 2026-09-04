@@ -4,7 +4,7 @@ scripts:
     $description: Analyze the project's Dart code using the linter
   test:
     $script: |
-      dart pub global run coverage:test_with_coverage
+      flutter run --coverage
       genhtml coverage/lcov.info -o coverage/html
     $description: Test the project and output test coverage to /coverage folder.
   doc:

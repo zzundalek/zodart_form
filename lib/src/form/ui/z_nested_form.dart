@@ -1,3 +1,4 @@
+// TODO(zzu): check this file
 import 'package:flutter/widgets.dart';
 import 'package:zodart/zodart.dart';
 
@@ -9,30 +10,10 @@ import '../controllers/root_form_controller.dart';
 class ZNestedForm extends StatefulWidget {
   const ZNestedForm({
     required this.nestedFormKey,
-    required this.defaultValues,
     required this.child,
     super.key,
   });
 
-  static ZNestedForm typed<T extends Enum>({
-    required Map<T, dynamic> defaultValues,
-    required Enum nestedFormKey,
-    required Widget child,
-    Key? key,
-  }) {
-    final defaultValuesWithStringKey = {
-      for (final MapEntry(:key, :value) in defaultValues.entries) key.name: value,
-    };
-
-    return ZNestedForm(
-      nestedFormKey: nestedFormKey.name,
-      defaultValues: defaultValuesWithStringKey,
-      key: key,
-      child: child,
-    );
-  }
-
-  final Map<String, dynamic> defaultValues;
   final String nestedFormKey;
   final Widget child;
 
@@ -51,22 +32,12 @@ class _ZNestedFormState extends State<ZNestedForm> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final rootInheritedWidget = context.dependOnInheritedWidgetOfExactType<RootFormControllerInherited>();
-    if (rootInheritedWidget == null) {
-      throw StateError('Root form has not been found! Make sure that the form is a descendant of a root form.');
-    }
-
-    final parentInheritedWidget = context.dependOnInheritedWidgetOfExactType<FormControllerInherited>();
-    if (parentInheritedWidget == null) {
-      throw StateError('Parent form has not been found! Make sure that the form has a parent form.');
-    }
-
-    rootController = rootInheritedWidget.rootController;
-    parentController = parentInheritedWidget.controller;
+    rootController = RootFormControllerInherited.of(context);
+    parentController = FormControllerInherited.of(context);
 
     formId = ZPathItem.property(widget.nestedFormKey);
     fullpath = parentController.path.appendPathItem(formId);
-    controller = FormController(defaultValues: widget.defaultValues, path: fullpath);
+    controller = FormController(path: fullpath);
     parentController.subscribe(formId, controller);
   }
 

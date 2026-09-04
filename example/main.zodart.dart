@@ -13,12 +13,12 @@ part of 'main.dart';
 /// Inferred Dart type returned from the schema defined in [UserSchema].
 ///
 /// This corresponds to the structure described by [UserSchema.schema].
-typedef _UserSchemaDef = ({ZString id, ZString name});
+typedef _UserSchemaDef = ({ZString email, ZString firstName, ZString lastName});
 
 /// Enum for fields declared in [UserSchema].
 ///
 /// Values mirror the keys of [UserSchema.schema].
-enum UserSchemaProps { id, name }
+enum UserSchemaProps { email, firstName, lastName }
 
 /// Helper class for [UserSchema].
 ///
@@ -26,32 +26,38 @@ enum UserSchemaProps { id, name }
 final class _UserSchemaPropsWrapper {
   const _UserSchemaPropsWrapper();
 
-  UserSchemaProps get id => UserSchemaProps.id;
+  UserSchemaProps get email => UserSchemaProps.email;
 
-  UserSchemaProps get name => UserSchemaProps.name;
+  UserSchemaProps get firstName => UserSchemaProps.firstName;
+
+  UserSchemaProps get lastName => UserSchemaProps.lastName;
 }
 
 /// Mixin used as interface for [User].
 ///
 /// Providing getters and overriding methods.
 mixin _UserSchema {
-  String get id;
-  String get name;
+  String get email;
+  String get firstName;
+  String get lastName;
   @override
-  int get hashCode => Object.hash(runtimeType, id, name);
+  int get hashCode => Object.hash(runtimeType, email, firstName, lastName);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (runtimeType == other.runtimeType &&
             other is User &&
-            (identical(id, other.id) || id == other.id) &&
-            (identical(name, other.name) || name == other.name));
+            (identical(email, other.email) || email == other.email) &&
+            (identical(firstName, other.firstName) ||
+                firstName == other.firstName) &&
+            (identical(lastName, other.lastName) ||
+                lastName == other.lastName));
   }
 
   @override
   String toString() {
-    return 'User(id: $id, name: $name)';
+    return 'User(email: $email, firstName: $firstName, lastName: $lastName)';
   }
 }
 
@@ -59,18 +65,28 @@ mixin _UserSchema {
 ///
 /// Providing fields and a default constructor.
 final class _UserSchemaImpl with _UserSchema implements User {
-  const _UserSchemaImpl({required this.id, required this.name});
+  const _UserSchemaImpl({
+    required this.email,
+    required this.firstName,
+    required this.lastName,
+  });
 
   @override
-  final String id;
+  final String email;
 
   @override
-  final String name;
+  final String firstName;
+
+  @override
+  final String lastName;
 }
 
 /// Instantiates the output class [User] using [_UserSchemaImpl].
-User _instantiateUserSchema({required String id, required String name}) =>
-    _UserSchemaImpl(id: id, name: name);
+User _instantiateUserSchema({
+  required String email,
+  required String firstName,
+  required String lastName,
+}) => _UserSchemaImpl(email: email, firstName: firstName, lastName: lastName);
 
 /// Generated utility class for working with the schema defined in [UserSchema].
 ///
@@ -85,11 +101,12 @@ final class _UserSchemaUtils
 
   static const _props = _UserSchemaPropsWrapper();
 
-  static const _keys = ['id', 'name'];
+  static const _keys = ['email', 'firstName', 'lastName'];
 
   static final Map<String, ZBase<dynamic>> _schemaMap = {
-    'id': UserSchema.schema.id,
-    'name': UserSchema.schema.name,
+    'email': UserSchema.schema.email,
+    'firstName': UserSchema.schema.firstName,
+    'lastName': UserSchema.schema.lastName,
   };
 
   @override
@@ -112,8 +129,9 @@ final class _UserSchemaUtils
   Type get schema => _UserSchemaDef;
 
   User _toResult(Map<String, dynamic> val) => _instantiateUserSchema(
-    id: val['id'] as String,
-    name: val['name'] as String,
+    email: val['email'] as String,
+    firstName: val['firstName'] as String,
+    lastName: val['lastName'] as String,
   );
 }
 
@@ -121,7 +139,9 @@ final class _UserSchemaUtils
 class UserSchemaFieldAccessor extends ParsedFieldAccessor {
   UserSchemaFieldAccessor(super.schema, super.parsedValues);
 
-  String get id => (this['id'] as String);
+  String get email => (this['email'] as String);
 
-  String get name => (this['name'] as String);
+  String get firstName => (this['firstName'] as String);
+
+  String get lastName => (this['lastName'] as String);
 }

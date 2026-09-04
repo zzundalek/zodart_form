@@ -15,16 +15,16 @@ powered by [ZodArt](https://zodart.mergepanic.com/) - reducing boilerplate and k
 - Keep UI and validation in sync
 - Easily test your validation schema
 
-## ZodArt usage
+## Getting started
 
-1. Add packages
-1. Define a schema using [ZodArt](https://zodart.mergepanic.com/)
-1. Create a form from the schema
-1. Wire the form to the Flutter app
+1. [Install dependencies](#install-dependencies)
+1. [Define your schema](#define-your-schema)
+1. [Create your form](#create-your-form)
+1. [Add it to your app](#add-it-to-your-app)
 
 See the full [example](./example/main.dart).
 
-### Add packages
+### Install dependencies
 
 Install [ZodArt](https://zodart.mergepanic.com/) and [build_runner](https://pub.dev/packages/build_runner) for schema definition and ZodArt Form for Flutter form creation.
 
@@ -33,7 +33,7 @@ flutter pub add zodart zodart_form
 flutter pub add dev:build_runner
 ```
 
-### Define a schema using ZodArt
+### Define your schema
 
 To simplify the schema creation use the official [ZodArt Snippets extension for VS Code](https://marketplace.visualstudio.com/items?itemName=mergepanic.zodart-snippets).
 
@@ -43,6 +43,7 @@ To simplify the schema creation use the official [ZodArt Snippets extension for 
 
 ```dart
 import 'package:zodart/zodart.dart';
+import 'package:zodart_form/zodart_form.dart';
 
 part '<FILE_NAME>.zodart.dart';
 part '<FILE_NAME>.zodart.type.dart';
@@ -51,9 +52,9 @@ part '<FILE_NAME>.zodart.type.dart';
 @ZodArt.generateNewClass(outputClassName: 'User')
 abstract class UserSchema {
   static final schema = (
-    firstName: ZString().trim().min(1).max(5),
-    lastName: ZString().trim().min(1).max(5),
-    email: ZString().trim().regex(r'^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$'),
+    firstName: ZForm.string.min(1).max(10),
+    lastName: ZForm.string.min(1).max(10),
+    email: ZForm.string.regex(r'^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$'),
   );
 
   static const z = _UserSchemaUtils();
@@ -61,41 +62,56 @@ abstract class UserSchema {
 }
 ```
 
-### Create a form from the schema
+### Create your form
 
 Create a `ZForm` passing the generated zObject `UserSchema.zObject`.
 
 ```dart
+import 'package:zodart/zodart.dart';
 import 'package:zodart_form/zodart_form.dart';
 
-class ZodArtForm extends StatelessWidget {
-  const ZodArtForm({super.key});
+class UserForm extends StatelessWidget {
+  const UserForm({super.key});
+
+  /// Show a snack bar with validation result
+  void showSnackBar(BuildContext context, ZRes<User> parseResult) {
+    final snackBar = parseResult.match(
+      (_) => const SnackBar(content: Text('Validation Error'), backgroundColor: Colors.red),
+      (user) => SnackBar(content: Text('Validation success: $user'), backgroundColor: Colors.green),
+    );
+
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(snackBar);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ZForm(
+    return ZRootForm(
       zObject: UserSchema.zObject,
-      defaultValues: const {
-        UserSchemaProps.firstName: 'Zod',
-        UserSchemaProps.lastName: 'Art',
-        UserSchemaProps.email: '',
-      },
-      builder: (context, zFormController) => ListView(
+      builder: (context, controller) => Column(
+        spacing: 20,
         children: [
-          ZTextFormField(
+          ZTextField.simpleTyped(
+            UserSchemaProps.firstName,
             labelText: 'First name',
-            field: UserSchemaProps.firstName,
+            initialValue: 'Zod',
           ),
-          ZTextFormField(
+          ZTextField.simpleTyped(
+            UserSchemaProps.lastName,
             labelText: 'Last name',
-            field: UserSchemaProps.lastName,
+            initialValue: 'Art',
           ),
-          ZTextFormField(
+          ZTextField.simpleTyped(
+            UserSchemaProps.email,
             labelText: 'Email',
-            field: UserSchemaProps.email,
+            initialValue: 'zodart@zodart.com',
           ),
           ElevatedButton(
-            onPressed: zFormController.submitForm,
+            onPressed: () {
+              final result = controller.submitForm();
+              showSnackBar(context, result);
+            },
             child: const Text('Submit'),
           ),
         ],
@@ -105,7 +121,7 @@ class ZodArtForm extends StatelessWidget {
 }
 ```
 
-### Wire the form into the app
+### Add it to your app
 
 ```dart
 void main() {
@@ -118,10 +134,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'ZodArt Demo',
+      title: 'ZodArt Form Demo',
       home: Scaffold(
-        body: Center(
-          child: ZodArtForm(),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(25),
+              child: UserForm(),
+            ),
+          ),
         ),
       ),
     );

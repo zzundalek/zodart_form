@@ -1,3 +1,5 @@
+// TODO(zzu): check this file
+
 import 'package:test/test.dart';
 import 'package:zodart/zodart.dart';
 import 'package:zodart_form/src/form/controllers/controllers.dart';
@@ -6,13 +8,12 @@ void main() {
   group('FormController', () {
     group('materialize - rawValue', () {
       test('Raw values are correctly returned for root form', () {
-        final c = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-            'tags': ['form'],
-          },
-          path: ZPath.empty(),
-        );
+        final c =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('value', 'ZodArt')
+              ..initValue('tags', ['form']);
 
         final res = c.materialize();
 
@@ -26,24 +27,20 @@ void main() {
       });
 
       test('Raw values are correctly returned with 1. level nesting', () {
-        final c1 = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-            'tags': ['form'],
-            'child': null,
-          },
-          path: ZPath.empty(),
-        );
+        final c1 =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('value', 'ZodArt')
+              ..initValue('tags', ['form'])
+              ..initValue('child', null);
 
         const nestedFormPathItem = ZPathItem.property('child');
         const nestedFormPath = ZPath([nestedFormPathItem]);
 
         final c2 = FormController(
-          defaultValues: {
-            'value': '1.nesting',
-          },
           path: nestedFormPath,
-        );
+        )..initValue('value', '1.nesting');
 
         c1.subscribe(nestedFormPathItem, c2);
 
@@ -62,35 +59,32 @@ void main() {
       });
 
       test('Raw values are correctly returned with 2. level nesting', () {
-        final c1 = FormController(
-          defaultValues: {
-            'name': 'ZodArt',
-            'tags': ['form'],
-            'child': null,
-          },
-          path: ZPath.empty(),
-        );
+        final c1 =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('name', 'ZodArt')
+              ..initValue('tags', ['form'])
+              ..initValue('child', null);
 
         const nestedFormPathItem = ZPathItem.property('child');
         const nestedFormPath = ZPath([nestedFormPathItem]);
 
-        final c2 = FormController(
-          defaultValues: {
-            'name': '1. nest',
-            'child': null,
-          },
-          path: nestedFormPath,
-        );
+        final c2 =
+            FormController(
+                path: nestedFormPath,
+              )
+              ..initValue('name', '1. nest')
+              ..initValue('child', null);
 
         c1.subscribe(nestedFormPathItem, c2);
 
-        final c3 = FormController(
-          defaultValues: {
-            'name': '2. nest',
-            'child': null,
-          },
-          path: nestedFormPath,
-        );
+        final c3 =
+            FormController(
+                path: nestedFormPath,
+              )
+              ..initValue('name', '2. nest')
+              ..initValue('child', null);
 
         c2.subscribe(nestedFormPathItem, c3);
 
@@ -116,11 +110,8 @@ void main() {
     group('materialize - metadata', () {
       test('Metadata are correctly set for default values', () {
         final c = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-          },
           path: ZPath.empty(),
-        );
+        )..initValue('value', 'ZodArt');
 
         final metadata = c.materialize().metadata;
         final valueMetadata = metadata[ZPath.property('value')];
@@ -132,13 +123,13 @@ void main() {
       });
 
       test('Metadata are correctly updated when changing a value', () {
-        final c = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-            'otherValue': 'INIT',
-          },
-          path: ZPath.empty(),
-        )..setRawValue('value', 'NewZodArt');
+        final c =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('value', 'ZodArt')
+              ..initValue('otherValue', 'INIT')
+              ..setRawValue('value', 'NewZodArt');
 
         final metadata = c.materialize().metadata;
         final valueMetadata = metadata[ZPath.property('value')];
@@ -156,13 +147,13 @@ void main() {
       });
 
       test('Metadata are correctly updated when changing a value to a same value as init', () {
-        final c = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-            'otherValue': 'INIT',
-          },
-          path: ZPath.empty(),
-        )..setRawValue('value', 'ZodArt');
+        final c =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('value', 'ZodArt')
+              ..initValue('otherValue', 'INIT')
+              ..setRawValue('value', 'ZodArt');
 
         final metadata = c.materialize().metadata;
         final valueMetadata = metadata[ZPath.property('value')];
@@ -180,13 +171,13 @@ void main() {
       });
 
       test('Metadata are correctly updated when touching a value', () {
-        final c = FormController(
-          defaultValues: {
-            'value': 'ZodArt',
-            'otherValue': 'INIT',
-          },
-          path: ZPath.empty(),
-        )..setTouched('value');
+        final c =
+            FormController(
+                path: ZPath.empty(),
+              )
+              ..initValue('value', 'ZodArt')
+              ..initValue('otherValue', 'INIT')
+              ..setTouched('value');
 
         final metadata = c.materialize().metadata;
         final valueMetadata = metadata[ZPath.property('value')];
@@ -202,6 +193,59 @@ void main() {
         expect(otherValueMetadata.dirty, isFalse);
         expect(otherValueMetadata.touched, isFalse);
       });
+    });
+
+    test('materialize - unsupported path type', () {
+      final c =
+          FormController(
+              path: ZPath.empty(),
+            )
+            ..initValue('value', 'ZodArt')
+            ..initValue('nested', null);
+
+      final c1 = FormController(
+        path: c.path.appendPathItem(const ZPathItem.index(0)),
+      )..initValue('value', 'Nested value');
+
+      c.subscribe(const ZPathItem.index(0), c1);
+      expect(c.materialize, throwsA(isA<StateError>()));
+    });
+
+    test('After cancelling the subscription data are not materialized from the subscriber', () {
+      final c = FormController(
+        path: ZPath.empty(),
+      )..initValue('value', 'ZodArt');
+
+      final c1 = FormController(
+        path: c.path.appendPathItem(const ZPathItem.property('nested')),
+      )..initValue('value', 'Nested value');
+
+      const nestedFormPathItem = ZPathItem.property('nested');
+
+      c.subscribe(nestedFormPathItem, c1);
+
+      final res1 = c.materialize();
+
+      expect(
+        res1.rawValue,
+        equals({
+          'value': 'ZodArt',
+          'nested': {
+            'value': 'Nested value',
+          },
+        }),
+      );
+
+      c.cancelSubscription(nestedFormPathItem);
+
+      final res2 = c.materialize();
+
+      expect(
+        res2.rawValue,
+        equals({
+          'value': 'ZodArt',
+        }),
+      );
     });
   });
 }

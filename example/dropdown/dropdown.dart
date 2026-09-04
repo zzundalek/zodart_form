@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zodart/zodart.dart';
-import 'package:zodart_form/src/fields/ui/z_dropdown/z_dropdown.dart';
+import 'package:zodart_form/src/fields/ui/z_dropdown_menu/z_dropdown_menu.dart';
 import 'package:zodart_form/src/form/ui/z_root_form.dart';
 
 part 'dropdown.zodart.dart';
@@ -27,12 +27,15 @@ abstract class UserSchema {
 class UserForm extends StatelessWidget {
   const UserForm({super.key});
 
-  static const values = <(String, String)>[('Admin', 'admin'), ('Guest', 'guest')];
+  static const dropdownMenuEntries = [
+    DropdownMenuEntry(label: '', value: null),
+    DropdownMenuEntry(label: 'Admin', value: 'admin'),
+    DropdownMenuEntry(label: 'Guest', value: 'guest'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return ZRootForm.typed<UserSchemaProps, User>(
-      defaultValues: {UserSchemaProps.userType: null},
+    return ZRootForm(
       zObject: UserSchema.zObject,
       builder: (context, controller) {
         return Column(
@@ -46,11 +49,11 @@ class UserForm extends StatelessWidget {
             //   label: const Text('MyLabel'),
             // ),
             MyWidget(
-              child: ZDropdown(
-                UserSchemaProps.userType.name,
-                values: values.where((_) => false).toList(),
-                getId: (value) => value.$2,
-                getLabel: (value) => value.$1,
+              child: ZDropdownMenu(
+                UserSchemaProps.userType,
+                // values: values.where((_) => false).toList(),
+                dropdownMenuEntries: dropdownMenuEntries,
+                // initialValue: 'admin',
                 label: const Text('MyLabel'),
               ),
             ),

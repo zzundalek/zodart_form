@@ -11,8 +11,11 @@ dependencies:
   collection: ^1.19.1
   flutter:
     sdk: flutter
+  # fix dependency to pub.dev after zodart 2.0 deployment
   zodart:
-    path: ../zodart
+    git:
+      url: https://github.com/zzundalek/zodart.git
+      ref: develop
 
 dev_dependencies:
   flutter_test:
@@ -29,4 +32,9 @@ topics:
   - schema
   - type-safe
 
-flutter: {}
+flutter:
+  # Needed for Golden tests
+  fonts:
+    - family: NonoSans
+      fonts:
+        - asset: ./assets/noto_sans_regular.ttf

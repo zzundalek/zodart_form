@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../form/controllers/form_controller.dart';
 import '../../../form/controllers/root_form_controller.dart';
-import '../../binders/z_form_field_binder.dart';
+import '../../binders/z_form_text_field_binder.dart';
 
+part 'z_text_field_simple.dart';
+part 'z_text_field_custom.dart';
+
+/// Builds the widget used to render a custom [ZTextField].
+///
+/// The [errorMessage] is the validation error currently exposed by the form
+/// lifecycle. The [onChanged] callback must be called whenever the custom
+/// input's value changes.
+///
+/// The optional [textEditingController] and [focusNode] are managed by
+/// [ZTextField] and can be attached to the custom input widget when supported.
 typedef ZTextFieldBuilder =
-    TextFormField Function(
+    Widget Function(
       BuildContext context,
       String? errorMessage,
       void Function(String) onChanged, {
@@ -13,314 +25,177 @@ typedef ZTextFieldBuilder =
       FocusNode? focusNode,
     });
 
-// TODO(zzu): write the description this is the base class
-sealed class ZTextField<T extends Enum> extends ZFormFieldBinder<String> {
-  const ZTextField(
+/// Base class for typed text fields bound to a ZodArt form field.
+///
+/// A [ZTextField] connects a typed enum field key to the form controller and
+/// manages value propagation, focus, and validation state.
+///
+/// Use [ZTextField.new] for a standard Flutter [TextField], or
+/// [ZTextField.custom] when a custom input widget or rendering is required.
+///
+/// The [T] type represents the generated enum containing the schema's field
+/// keys.
+sealed class ZTextField<T extends Enum> extends ZFormTextFieldBinder<T> {
+  /// Creates a standard text field bound to the typed [fieldKey].
+  ///
+  /// This is the recommended constructor for common text input use cases.
+  /// It exposes the configuration options provided by Flutter's [TextField]
+  /// while keeping value, focus, and validation state managed by the form.
+  ///
+  /// **Important:** `decoration.errorText` is managed internally and cannot be
+  /// provided through this constructor.
+  ///
+  /// For rare cases requiring more granular control, use the
+  /// [ZTextField.custom] constructor instead.
+  factory ZTextField(
+    // Binder properties
+    T fieldKey, {
+    String? initialValue,
+    int? debounceInMs,
+    bool? propagateErrorForUntouched,
+    // TextField properties
+    InputDecoration? decoration,
+    TextInputType? keyboardType,
+    TextInputAction? textInputAction,
+    TextCapitalization? textCapitalization,
+    TextStyle? style,
+    StrutStyle? strutStyle,
+    TextAlign? textAlign,
+    TextAlignVertical? textAlignVertical,
+    TextDirection? textDirection,
+    bool? readOnly,
+    bool? showCursor,
+    bool? autofocus,
+    bool? obscureText,
+    bool? autocorrect,
+    SmartDashesType? smartDashesType,
+    SmartQuotesType? smartQuotesType,
+    bool? enableSuggestions,
+    int? maxLines,
+    int? minLines,
+    bool? expands,
+    int? maxLength,
+    MaxLengthEnforcement? maxLengthEnforcement,
+    VoidCallback? onEditingComplete,
+    ValueChanged<String>? onSubmitted,
+    List<TextInputFormatter>? inputFormatters,
+    bool? enabled,
+    Brightness? keyboardAppearance,
+    EdgeInsets? scrollPadding,
+    Iterable<String>? autofillHints,
+    bool? stylusHandwritingEnabled,
+    bool? enableIMEPersonalizedLearning,
+    bool? enableInlinePrediction,
+    SpellCheckConfiguration? spellCheckConfiguration,
+    TextMagnifierConfiguration? magnifierConfiguration,
+    List<Locale>? hintLocales,
+    // Other properties
+    Key? key,
+  }) => ZTextFieldSimple(
+    // Binder properties
+    fieldKey,
+    initialValue: initialValue,
+    propagateErrorForUntouched: propagateErrorForUntouched,
+    debounceInMs: debounceInMs,
+    // TextField properties
+    decoration: decoration,
+    keyboardType: keyboardType,
+    textInputAction: textInputAction,
+    textCapitalization: textCapitalization,
+    style: style,
+    strutStyle: strutStyle,
+    textAlign: textAlign,
+    textAlignVertical: textAlignVertical,
+    textDirection: textDirection,
+    readOnly: readOnly,
+    showCursor: showCursor,
+    autofocus: autofocus,
+    obscureText: obscureText,
+    autocorrect: autocorrect,
+    smartDashesType: smartDashesType,
+    smartQuotesType: smartQuotesType,
+    enableSuggestions: enableSuggestions,
+    maxLines: maxLines,
+    minLines: minLines,
+    expands: expands,
+    maxLength: maxLength,
+    maxLengthEnforcement: maxLengthEnforcement,
+    onEditingComplete: onEditingComplete,
+    onSubmitted: onSubmitted,
+    inputFormatters: inputFormatters,
+    enabled: enabled,
+    keyboardAppearance: keyboardAppearance,
+    scrollPadding: scrollPadding,
+    autofillHints: autofillHints,
+    stylusHandwritingEnabled: stylusHandwritingEnabled,
+    enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
+    enableInlinePrediction: enableInlinePrediction,
+    spellCheckConfiguration: spellCheckConfiguration,
+    magnifierConfiguration: magnifierConfiguration,
+    hintLocales: hintLocales,
+    // Other properties
+    key: key,
+  );
+
+  const ZTextField._(
     super.fieldKey, {
+    required super.initialValue,
+    required bool? propagateErrorForUntouched,
+    required int? debounceInMs,
     super.key,
-    super.propagateErrorOnDirty = false,
-    super.debounceInMs = defaultDebounceDelay,
-  });
+  }) : super(
+         propagateErrorForUntouched: propagateErrorForUntouched ?? false,
+         debounceInMs: debounceInMs ?? defaultDebounceDelay,
+       );
 
-  factory ZTextField.simple(
-    String fieldKey, {
-    Widget? label,
-    String? labelText,
-    int? maxLines,
-    String? hintText,
-    int debounceInMs = defaultDebounceDelay,
-    bool propagateErrorOnDirty = false,
-    Key? key,
-  }) => ZTextFieldSimple(
-    fieldKey,
-    label: label,
-    labelText: labelText,
-    maxLines: maxLines,
-    hintText: hintText,
-    propagateErrorOnDirty: propagateErrorOnDirty,
-    debounceInMs: debounceInMs,
-    key: key,
-  );
-
-  factory ZTextField.simpleTyped(
-    T fieldKey, {
-    Widget? label,
-    String? labelText,
-    int? maxLines,
-    String? hintText,
-    int debounceInMs = defaultDebounceDelay,
-    bool propagateErrorOnDirty = false,
-    Key? key,
-  }) => ZTextFieldSimple(
-    fieldKey.name,
-    label: label,
-    labelText: labelText,
-    maxLines: maxLines,
-    hintText: hintText,
-    propagateErrorOnDirty: propagateErrorOnDirty,
-    debounceInMs: debounceInMs,
-    key: key,
-  );
-
+  /// Creates a text field with a custom widget builder bound to the typed
+  /// [fieldKey].
+  ///
+  /// Use this constructor when [ZTextField.new] does not provide enough
+  /// control over the input widget or its appearance.
+  ///
+  /// The [builder] receives the current validation `errorMessage` and an
+  /// `onChanged` callback that must be called when the input value changes.
+  /// A managed [TextEditingController] and [FocusNode] are also provided when
+  /// supported by the custom input widget.
   factory ZTextField.custom(
-    String fieldKey, {
+    T fieldKey, {
     required ZTextFieldBuilder builder,
-    int debounceInMs = defaultDebounceDelay,
-    bool propagateErrorOnDirty = false,
+    String? initialValue,
+    int? debounceInMs,
+    bool? propagateErrorForUntouched,
     Key? key,
   }) => ZTextFieldCustom(
     fieldKey,
     builder: builder,
-    propagateErrorOnDirty: propagateErrorOnDirty,
+    initialValue: initialValue,
+    propagateErrorForUntouched: propagateErrorForUntouched,
     debounceInMs: debounceInMs,
     key: key,
   );
 
-  factory ZTextField.customTyped(
-    T fieldKey, {
+  /// Creates a custom text field using an untyped string [fieldKey].
+  ///
+  /// This is the escape hatch for cases where a typed enum field key is not
+  /// available. Unlike [ZTextField.custom], the field key is not checked by the
+  /// Dart type system, so callers are responsible for providing a valid field
+  /// key.
+  factory ZTextField.customUnsafe(
+    String fieldKey, {
     required ZTextFieldBuilder builder,
-    int debounceInMs = defaultDebounceDelay,
-    bool propagateErrorOnDirty = false,
+    String? initialValue,
+    int? debounceInMs,
+    bool? propagateErrorForUntouched,
     Key? key,
-  }) => ZTextFieldCustom(
-    fieldKey.name,
+  }) => ZTextFieldCustom.unsafe(
+    fieldKey,
     builder: builder,
-    propagateErrorOnDirty: propagateErrorOnDirty,
+    initialValue: initialValue,
+    propagateErrorForUntouched: propagateErrorForUntouched,
     debounceInMs: debounceInMs,
     key: key,
   );
 
+  /// Default debounce delay used when custom value is not provided
   static const defaultDebounceDelay = 300;
 }
-
-class ZTextFieldSimple<T extends Enum> extends ZTextField<T> {
-  const ZTextFieldSimple(
-    super.fieldKey, {
-    this.label,
-    this.labelText,
-    this.maxLines,
-    this.hintText,
-
-    super.propagateErrorOnDirty,
-    super.debounceInMs,
-    super.key,
-  });
-
-  final String? labelText;
-  final Widget? label;
-  final int? maxLines;
-  final String? hintText;
-
-  @override
-  State<ZTextField<T>> createState() => _ZTextFieldState();
-}
-
-class ZTextFieldCustom<T extends Enum> extends ZTextField<T> {
-  const ZTextFieldCustom(
-    super.fieldKey, {
-    required this.builder,
-    super.propagateErrorOnDirty,
-    super.debounceInMs,
-    super.key,
-  });
-
-  final ZTextFieldBuilder builder;
-
-  @override
-  State<ZTextField<T>> createState() => _ZTextFieldState();
-}
-
-class _ZTextFieldState<T extends Enum, W extends ZTextField<T>> extends ZFormFieldBinderState<String, W> {
-  late final TextEditingController _textEditingController;
-  late final FocusNode _focusNode;
-  bool _initialized = false;
-
-  void onBlur() {
-    if (!_focusNode.hasFocus) {
-      controller.setTouched(widget.fieldKey);
-      rootController.validateForm();
-    }
-  }
-
-  @override
-  void dispose() {
-    _textEditingController.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (!_initialized) {
-      _initialized = true;
-      _textEditingController = TextEditingController(text: controller.getRawValue(widget.fieldKey) as String);
-      _focusNode = FocusNode()..addListener(onBlur);
-    }
-  }
-
-  @override
-  Widget builder(
-    BuildContext context,
-    RootFormController<Object> rootController,
-    FormController formController,
-    String? errorMessage,
-  ) {
-    return switch (widget) {
-      ZTextFieldSimple<T>(
-        :final label,
-        :final labelText,
-        :final hintText,
-        :final maxLines,
-      ) =>
-        TextFormField(
-          onChanged: setRawValue,
-          controller: _textEditingController,
-          focusNode: _focusNode,
-          maxLines: maxLines,
-          decoration: InputDecoration(
-            errorText: errorMessage,
-            label: label,
-            labelText: label == null ? labelText : null,
-            hintText: hintText,
-          ),
-        ),
-      ZTextFieldCustom<T>(:final builder) => builder(
-        context,
-        errorMessage,
-        setRawValue,
-        textEditingController: _textEditingController,
-        focusNode: _focusNode,
-      ),
-    };
-  }
-}
-
-//---
-//---
-//---
-//---
-//---
-//---
-//---
-//---
-//---
-
-// class ZTextField<T extends Enum> extends ZFormFieldBinder<String> {
-//   const ZTextField(
-//     super.fieldKey, {
-//     super.key,
-//     super.propagateErrorOnDirty = false,
-//     super.debounceInMs = defaultDebounceDelay,
-//   }) : builder = _simpleBuilder;
-
-//   const ZTextField.custom(
-//     super.fieldKey, {
-//     required this.builder,
-//     super.key,
-//     super.propagateErrorOnDirty = false,
-//     super.debounceInMs = defaultDebounceDelay,
-//   });
-
-//   factory ZTextField.typed(
-//     T fieldKey, {
-//     bool propagateErrorOnDirty = false,
-//     int debounceInMs = defaultDebounceDelay,
-//     Key? key,
-//   }) {
-//     return ZTextField(
-//       fieldKey.name,
-//       propagateErrorOnDirty: propagateErrorOnDirty,
-//       debounceInMs: debounceInMs,
-//       key: key,
-//     );
-//   }
-
-//   factory ZTextField.customTyped(
-//     T fieldKey, {
-//     required ZTextFieldBuilder builder,
-//     bool propagateErrorOnDirty = false,
-//     int debounceInMs = defaultDebounceDelay,
-//     Key? key,
-//   }) {
-//     return ZTextField.custom(
-//       fieldKey.name,
-//       builder: builder,
-//       propagateErrorOnDirty: propagateErrorOnDirty,
-//       debounceInMs: debounceInMs,
-//       key: key,
-//     );
-//   }
-
-//   static TextFormField _simpleBuilder(
-//     BuildContext context,
-//     String? errorMessage,
-//     void Function(String) setRawValue, {
-//     TextEditingController? textEditingController,
-//     FocusNode? focusNode,
-//   }) {
-//     return TextFormField(
-//       onChanged: setRawValue,
-//       controller: textEditingController,
-//       focusNode: focusNode,
-//       decoration: InputDecoration(
-//         errorText: errorMessage,
-//       ),
-//     );
-//   }
-
-//   final ZTextFieldBuilder builder;
-
-//   static const defaultDebounceDelay = 300;
-
-//   @override
-//   State<ZTextField<T>> createState() => _ZTextFieldState();
-// }
-
-// class _ZTextFieldState<T extends Enum, W extends ZTextField<T>> extends ZFormFieldBinderState<String, W> {
-//   late final TextEditingController _textEditingController;
-//   late final FocusNode _focusNode;
-//   bool _initialized = false;
-
-//   void onBlur() {
-//     if (!_focusNode.hasFocus) {
-//       controller.setTouched(widget.fieldKey);
-//       rootController.validateForm();
-//     }
-//   }
-
-//   @override
-//   void dispose() {
-//     _textEditingController.dispose();
-//     _focusNode.dispose();
-//     super.dispose();
-//   }
-
-//   @override
-//   void didChangeDependencies() {
-//     super.didChangeDependencies();
-
-//     if (!_initialized) {
-//       _initialized = true;
-//       _textEditingController = TextEditingController(text: controller.getRawValue(widget.fieldKey) as String);
-//       _focusNode = FocusNode()..addListener(onBlur);
-//     }
-//   }
-
-//   @override
-//   Widget builder(
-//     BuildContext context,
-//     RootFormController<Object> rootController,
-//     FormController formController,
-//     String? errorMessage,
-//   ) {
-//     return widget.builder(
-//       context,
-//       errorMessage,
-//       setRawValue,
-//       textEditingController: _textEditingController,
-//       focusNode: _focusNode,
-//     );
-//   }
-// }

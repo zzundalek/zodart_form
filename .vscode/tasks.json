@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run example in Chrome",
+      "label": "Example: Run example in Chrome",
       "type": "shell",
       "command": "flutter run ${workspaceFolder}/example/main.dart -d chrome",
       "presentation": {
@@ -25,6 +25,47 @@
           }
         }
       ]
-    }
+    },
+    {
+      "label": "Golden tests: build image",
+      "detail": "Builds the OCI image used for golden tests",
+      "type": "shell",
+      "command": "./scripts/build_images.sh",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Golden tests: update goldens",
+      "detail": "Updates all golden images",
+      "type": "shell",
+      "problemMatcher": [],
+      "dependsOn": [
+        "Golden tests: build image",
+      ],
+      "dependsOrder": "sequence",
+      "command": "./scripts/golden_tests_update.sh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Golden tests: run golden tests",
+      "detail": "Run all golden tests",
+      "type": "shell",
+      "problemMatcher": [],
+      "dependsOn": [
+        "Golden tests: build image",
+      ],
+      "dependsOrder": "sequence",
+      "command": "./scripts/golden_tests_run.sh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
   ]
 }

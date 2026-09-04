@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:zodart/zodart.dart';
-import 'package:zodart_form/src/fields/ui/z_text_field/z_text_field.dart';
-import 'package:zodart_form/src/form/ui/z_root_form.dart';
+import 'package:zodart_form/zodart_form.dart';
 
 part 'main.zodart.dart';
 part 'main.zodart.type.dart';
 
 // ---------------
-// --- Schemas ---
+// --- Schema ---
 // ---------------
-
-final trimmedString = ZString().trim();
 
 @ZodArt.generateNewClass(outputClassName: 'User')
 abstract class UserSchema {
   static final schema = (
-    id: trimmedString.min(1).max(10),
-    name: trimmedString.min(1).max(10),
+    firstName: ZForm.string.min(1).max(10),
+    lastName: ZForm.string.min(1).max(10),
+    email: ZForm.string.regex(r'^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$'),
   );
 
   static const z = _UserSchemaUtils();
@@ -28,10 +26,9 @@ abstract class UserSchema {
 // ----------------
 
 class UserForm extends StatelessWidget {
-  const UserForm({this.defaultValues = const {}, super.key});
+  const UserForm({super.key});
 
-  final Map<UserSchemaProps, dynamic> defaultValues;
-
+  /// Show a snack bar with validation result
   void showSnackBar(BuildContext context, ZRes<User> parseResult) {
     final snackBar = parseResult.match(
       (_) => const SnackBar(content: Text('Validation Error'), backgroundColor: Colors.red),
@@ -45,25 +42,41 @@ class UserForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZRootForm.typed<UserSchemaProps, User>(
-      defaultValues: defaultValues,
+    return ZRootForm(
       zObject: UserSchema.zObject,
-      builder: (context, controller) {
-        return Column(
-          spacing: 10,
-          children: [
-            ZTextField.simpleTyped(UserSchemaProps.id),
-            ZTextField.simpleTyped(UserSchemaProps.name),
-            ElevatedButton(
-              onPressed: () {
-                controller.submitForm();
-                showSnackBar(context, controller.value);
-              },
-              child: const Text('Submit'),
+      builder: (context, controller) => Column(
+        spacing: 20,
+        children: [
+          ZTextField(
+            UserSchemaProps.firstName,
+            initialValue: 'ZodArt',
+            decoration: const InputDecoration(
+              labelText: 'First name',
             ),
-          ],
-        );
-      },
+          ),
+          ZTextField(
+            UserSchemaProps.lastName,
+            initialValue: 'Art',
+            decoration: const InputDecoration(
+              labelText: 'Last name',
+            ),
+          ),
+          ZTextField(
+            UserSchemaProps.email,
+            initialValue: 'zodart@zodart.com',
+            decoration: const InputDecoration(
+              labelText: 'Email',
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final result = controller.submitForm();
+              showSnackBar(context, result);
+            },
+            child: const Text('Submit'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -79,11 +92,6 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  static const defaultValues = <UserSchemaProps, dynamic>{
-    UserSchemaProps.id: '12345',
-    UserSchemaProps.name: 'ZodArt Land',
-  };
-
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
@@ -93,7 +101,7 @@ class MyApp extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(25),
-              child: UserForm(defaultValues: defaultValues),
+              child: UserForm(),
             ),
           ),
         ),
