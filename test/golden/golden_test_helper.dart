@@ -4,13 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zodart_form/src/form/controller_providers/controller_providers.dart';
 import 'package:zodart_form/src/form/form.dart';
 
-typedef TestFunction =
-    Future<void> Function({
-      required WidgetTester tester,
-      required Finder finder,
-      required RootFormController rootController,
-      required FormController formController,
-    });
+typedef TestFunction = Future<void> Function(TestFunctionConfig config);
+
+typedef TestFunctionConfig = ({
+  WidgetTester tester,
+  Finder finder,
+  RootFormController rootController,
+  FormController formController,
+  void Function() unfocus,
+});
 
 typedef SetupRes = ({
   RootFormController rootController,
@@ -98,12 +100,15 @@ class GoldenTestHelper {
         testWidgets('${index + 1}/${tests.length} ${test.name}', (tester) async {
           final (:formController, :rootController) = await _setUp(test.name, tester);
 
-          await test.f(
+          void unfocus() => FocusManager.instance.primaryFocus?.unfocus();
+
+          await test.f((
             tester: tester,
             finder: find.byKey(testKey),
             rootController: rootController,
             formController: formController,
-          );
+            unfocus: unfocus,
+          ));
           await tester.pumpAndSettle();
 
           await expectLater(

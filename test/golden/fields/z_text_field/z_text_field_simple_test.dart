@@ -28,20 +28,31 @@ void main() async {
   final tester = GoldenTestHelper('ZTextFieldSimple', testWidget)
     ..test(
       'Init',
-      ({required tester, required finder, required rootController, required formController}) async {
+      (_) async {
         return;
       },
     )
     ..test(
       'Enter invalid text',
-      ({required tester, required finder, required rootController, required formController}) async {
+      (config) async {
+        final TestFunctionConfig(:tester, :finder) = config;
         await tester.tap(finder);
         await tester.enterText(finder, 'Sample text');
       },
     )
     ..test(
+      'Enter invalid text and focus out',
+      (config) async {
+        final TestFunctionConfig(:tester, :finder, :unfocus) = config;
+        await tester.tap(finder);
+        await tester.enterText(finder, 'Sample text');
+        unfocus?.call();
+      },
+    )
+    ..test(
       'Enter invalid text and submit form',
-      ({required tester, required finder, required rootController, required formController}) async {
+      (config) async {
+        final TestFunctionConfig(:tester, :finder, :rootController) = config;
         await tester.tap(finder);
         await tester.enterText(finder, 'Sample text');
         rootController.submitForm();
