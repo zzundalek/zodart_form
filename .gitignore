@@ -30,6 +30,8 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Directory created by dartdoc
+doc/api/
+
 # FVM Version Cache
 .fvm/
-

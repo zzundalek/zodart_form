@@ -8,16 +8,22 @@ environment:
   flutter: ">=3.38.1"
 
 dependencies:
+  collection: ^1.19.1
   flutter:
     sdk: flutter
-  zodart: ^1.5.0
+  # fix dependency to pub.dev after zodart 2.0 deployment
+  zodart:
+    git:
+      url: https://github.com/zzundalek/zodart.git
+      ref: develop
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  very_good_analysis: ^9.0.0
+  very_good_analysis: ^10.3.0
   build_runner: ^2.10.4
+  test: ^1.29.0
 
 topics:
   - form
